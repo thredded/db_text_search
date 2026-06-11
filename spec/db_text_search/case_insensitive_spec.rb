@@ -170,7 +170,7 @@ module DbTextSearch
                   connection.enable_extension 'citext'
                 rescue ActiveRecord::StatementInvalid
                   raise "Please run the command below to enable the 'citext' Postgres extension:\n" \
-                         "#{psql_su_cmd} -d #{ActiveRecord::Base.connection_config[:database]} " \
+                         "#{psql_su_cmd} -d #{ActiveRecord::Base.connection_db_config.database} " \
                          "-c 'CREATE EXTENSION citext;'"
                 end
                 t.column :ci_name, 'CITEXT'
