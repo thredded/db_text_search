@@ -28,21 +28,24 @@ jobs:
       - run: bundle exec rubocop
 
   test:
-    name: ${{ matrix.db }}, ${{ matrix.gemfile }}, Ruby ${{ matrix.ruby }}
+    name: ${{ matrix.db }}, ${{ matrix.versions.gemfile }}, Ruby ${{ matrix.versions.ruby }}
     runs-on: ubuntu-latest
-    continue-on-error: ${{ matrix.gemfile == 'rails_main' }}
+    continue-on-error: ${{ matrix.versions.gemfile == 'rails_main' }}
     strategy:
       fail-fast: false
       matrix:
-        ruby: ['3.4', '4.0']
-        gemfile: [rails_8_0, rails_8_1, rails_main]
+        versions:
+          - { ruby: '3.4', gemfile: rails_8_0 }
+          - { ruby: '3.4', gemfile: rails_8_1 }
+          - { ruby: '4.0', gemfile: rails_8_1 }
+          - { ruby: '4.0', gemfile: rails_main }
         db: [sqlite3, mysql2, postgresql]
     env:
       CI: 'true'
       DB: ${{ matrix.db }}
       DB_USERNAME: ${{ matrix.db == 'mysql2' && 'root' || 'postgres' }}
       DB_PASSWORD: db_text_search
-      BUNDLE_GEMFILE: spec/gemfiles/${{ matrix.gemfile }}.gemfile
+      BUNDLE_GEMFILE: spec/gemfiles/${{ matrix.versions.gemfile }}.gemfile
     services:
       mysql:
         image: mysql:8.4
@@ -66,6 +69,6 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev libpq-dev libsqlite3-dev
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ${{ matrix.ruby }}
+          ruby-version: ${{ matrix.versions.ruby }}
           bundler-cache: true
       - run: bundle exec rspec
