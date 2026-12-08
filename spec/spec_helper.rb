@@ -74,10 +74,12 @@ end
 
 RSpec::Matchers.define :use_index do |index_name|
   match do |scope|
-    expect(scope.explain).to match(explain_index_expr(index_name))
+    @explain = scope.explain.inspect
+    expect(@explain).to match(explain_index_expr(index_name))
   end
 
   failure_message do |scope|
-    "expected EXPLAIN result to include #{explain_index_expr(index_name).inspect}:\n#{scope.explain}"
+    @explain ||= scope.explain.inspect
+    "expected EXPLAIN result to include #{explain_index_expr(index_name).inspect}:\n#{@explain}"
   end
 end

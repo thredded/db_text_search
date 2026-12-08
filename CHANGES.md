@@ -1,5 +1,9 @@
 ## Unreleased
 
+* Allow Ruby 4.0.x and add Rails 8.1 test coverage.
+* Keep SQLite prefix searches indexable with newer ActiveRecord by quoting the
+  LIKE pattern as a SQL literal.
+
 ## v1.0.0
 
 * We test on Rails 5.2, 6.0, 6.1, 7.0, so we're pretty sure these work.

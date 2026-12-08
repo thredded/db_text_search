@@ -18,8 +18,8 @@ module DbTextSearch
         escaped_query = "#{sanitize_sql_like(query, escape)}%"
         # assuming case_sensitive_prefix mode to be disabled, prefix it is by default.
         # this is to avoid adding COLLATE NOCASE here, which prevents index use in SQLite LIKE.
-        @scope.where "#{quoted_scope_column} LIKE ?#{" ESCAPE '#{escape}'" if escaped_query.include?(escape)}",
-                     escaped_query
+        @scope.where "#{quoted_scope_column} LIKE #{@scope.connection.quote(escaped_query)}" \
+                     "#{" ESCAPE '#{escape}'" if escaped_query.include?(escape)}"
       end
 
       # (see AbstractAdapter#column_for_order)
