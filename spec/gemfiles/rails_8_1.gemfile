@@ -1,8 +1,6 @@
+# frozen_string_literal: true
+
 source 'https://rubygems.org'
 gemspec path: '../../'
 eval_gemfile '../../shared.gemfile'
 gem 'rails', '~> 8.1.0'
-
-gem 'sqlite3'
-gem 'pg'
-gem 'mysql2'

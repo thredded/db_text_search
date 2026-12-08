@@ -1,8 +1,9 @@
 AllCops:
-  TargetRubyVersion: 2.1
-Lint/HandleExceptions:
-  Exclude:
-  - 'spec/spec_helper.rb'
+  TargetRubyVersion: 3.4
+  NewCops: enable
+  SuggestExtensions: false
+Gemspec/DevelopmentDependencies:
+  EnforcedStyle: gemspec
 Lint/UnusedMethodArgument:
   AllowUnusedKeywordArguments: true
   Exclude:
@@ -19,15 +20,15 @@ Metrics/ModuleLength:
 Metrics/BlockLength:
   Exclude:
   - 'spec/**/*.rb'
-Layout/AlignParameters:
+Layout/ParameterAlignment:
   Enabled: false
 Layout/CaseIndentation:
   IndentOneStep: true
-Layout/IndentHash:
+Layout/FirstHashElementIndentation:
   IndentationWidth: 4
 Layout/SpaceInsideHashLiteralBraces:
   Enabled: false
-Layout/FirstParameterIndentation:
+Layout/FirstArgumentIndentation:
   IndentationWidth: 4
 Layout/MultilineOperationIndentation:
   EnforcedStyle: indented
@@ -37,6 +38,8 @@ Layout/MultilineMethodCallIndentation:
   IndentationWidth: 4
 Layout/SpaceAroundOperators:
   Enabled: false
+Layout/LineLength:
+  Max: 120
 Style/BlockDelimiters:
   Enabled: false
 Style/Lambda:
@@ -45,7 +48,15 @@ Style/MutableConstant:
   Enabled: false
 Style/SignalException:
   EnforcedStyle: semantic
-Style/UnneededPercentQ:
+Style/RedundantPercentQ:
   Enabled: false
-Metrics/LineLength:
-  Max: 120
+Layout/HashAlignment:
+  EnforcedHashRocketStyle: table
+  EnforcedColonStyle: table
+Layout/ClosingParenthesisIndentation:
+  Enabled: false
+Style/FetchEnvVar:
+  Enabled: false
+Lint/ConstantDefinitionInBlock:
+  Exclude:
+  - 'spec/**/*.rb'

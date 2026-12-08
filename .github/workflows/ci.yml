@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rubocop:
+    name: Rubocop
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_GEMFILE: spec/gemfiles/rubocop.gemfile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: bundle exec rubocop
+
+  test:
+    name: ${{ matrix.db }}, ${{ matrix.versions.gemfile }}, Ruby ${{ matrix.versions.ruby }}
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.versions.gemfile == 'rails_main' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        versions:
+          - { ruby: '3.4', gemfile: rails_8_0 }
+          - { ruby: '3.4', gemfile: rails_8_1 }
+          - { ruby: '4.0', gemfile: rails_8_1 }
+          - { ruby: '4.0', gemfile: rails_main }
+        db: [sqlite3, mysql2, postgresql]
+    env:
+      CI: 'true'
+      DB: ${{ matrix.db }}
+      DB_USERNAME: ${{ matrix.db == 'mysql2' && 'root' || 'postgres' }}
+      DB_PASSWORD: db_text_search
+      BUNDLE_GEMFILE: spec/gemfiles/${{ matrix.versions.gemfile }}.gemfile
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: db_text_search
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pdb_text_search"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: db_text_search
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.versions.ruby }}
+          bundler-cache: true
+      - run: bundle exec rspec

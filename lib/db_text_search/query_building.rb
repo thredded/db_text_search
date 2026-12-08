@@ -18,12 +18,12 @@ module DbTextSearch
 
     # @return [String] SQL-quoted scope table name.
     def quoted_scope_table
-      @scope.connection.quote_table_name(@scope.table_name)
+      @scope.with_connection { |connection| connection.quote_table_name(@scope.table_name) }
     end
 
     # @return [String] SQL-quoted column (without the table name).
     def quoted_column
-      @scope.connection.quote_column_name(@column)
+      @scope.with_connection { |connection| connection.quote_column_name(@column) }
     end
 
     # @return [String] SQL-quoted column fully-qualified with the scope table name.

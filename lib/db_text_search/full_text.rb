@@ -13,8 +13,10 @@ module DbTextSearch
     # @param scope [ActiveRecord::Relation, Class<ActiveRecord::Base>]
     # @param column [Symbol] name
     def initialize(scope, column)
-      @adapter = self.class.adapter_class(scope.connection, scope.table_name, column).new(scope, column)
-      @scope   = scope
+      @adapter = scope.with_connection { |connection|
+        self.class.adapter_class(connection, scope.table_name, column)
+      }.new(scope, column)
+      @scope = scope
     end
 
     # @param term_or_terms [String, Array<String>]
@@ -23,6 +25,7 @@ module DbTextSearch
     def search(term_or_terms, pg_ts_config: DEFAULT_PG_TS_CONFIG)
       values = Array(term_or_terms)
       return @scope.none if values.empty?
+
       @adapter.search(values, pg_ts_config: pg_ts_config)
     end
 

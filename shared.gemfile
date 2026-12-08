@@ -1,5 +1,7 @@
-unless ENV['TRAVIS']
+# frozen_string_literal: true
+
+unless ENV['CI']
   group :test, :development do
-    gem 'byebug', platform: :mri, require: false
+    gem 'debug', platform: :mri, require: false
   end
 end

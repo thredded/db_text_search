@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'bundler/gem_tasks'
 
 require 'rspec/core/rake_task'
@@ -13,9 +15,9 @@ module TestTasks
     statuses = envs.map { |env| run(env, cmd) }
     failed   = statuses.reject(&:first).map(&:last)
     if failed.empty?
-      $stderr.puts success_message
+      warn success_message
     else
-      $stderr.puts "❌  FAILING (#{failed.size}):\n#{failed.map { |env| to_bash_cmd_with_env(cmd, env) } * "\n"}"
+      warn "❌  FAILING (#{failed.size}):\n#{failed.map { |env| to_bash_cmd_with_env(cmd, env) } * "\n"}"
       exit 1
     end
   end
@@ -23,24 +25,22 @@ module TestTasks
   def run(env, cmd)
     require 'pty'
     require 'English'
-    Bundler.with_clean_env do
-      $stderr.puts to_bash_cmd_with_env(cmd, env)
+    Bundler.with_unbundled_env do
+      warn to_bash_cmd_with_env(cmd, env)
       PTY.spawn(env, cmd) do |r, _w, pid|
-        begin
-          r.each_line { |l| puts l }
-        rescue Errno::EIO
-          # Errno:EIO error means that the process has finished giving output.
-          next
-        ensure
-          ::Process.wait pid
-        end
+        r.each_line { |l| puts l }
+      rescue Errno::EIO
+        # Errno:EIO error means that the process has finished giving output.
+        next
+      ensure
+        ::Process.wait pid
       end
-      [$CHILD_STATUS && $CHILD_STATUS.exitstatus.zero?, env]
+      [$CHILD_STATUS&.exitstatus&.zero?, env]
     end
   end
 
   def gemfiles
-    Dir.glob('./spec/gemfiles/*.gemfile').sort.reject { |path| path.include?('rubocop.gemfile') }
+    Dir.glob('./spec/gemfiles/*.gemfile').reject { |path| path.include?('rubocop.gemfile') }
   end
 
   def dbs
