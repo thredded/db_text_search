@@ -1,4 +1,4 @@
-# DbTextSearch [![Build Status](https://travis-ci.org/thredded/db_text_search.svg?branch=main)](https://travis-ci.org/thredded/db_text_search) [![Code Climate](https://codeclimate.com/github/thredded/db_text_search/badges/gpa.svg)](https://codeclimate.com/github/thredded/db_text_search) [![Test Coverage](https://codeclimate.com/github/thredded/db_text_search/badges/coverage.svg)](https://codeclimate.com/github/thredded/db_text_search/coverage)
+# DbTextSearch [![CI](https://github.com/thredded/db_text_search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thredded/db_text_search/actions/workflows/ci.yml)
 
 Different relational databases treat text search very differently.
 DbTextSearch provides a unified interface on top of ActiveRecord for SQLite, MySQL, and PostgreSQL to do:
@@ -11,8 +11,10 @@ DbTextSearch provides a unified interface on top of ActiveRecord for SQLite, MyS
 Add this line to your application's Gemfile:
 
 ```ruby
-gem 'db_text_search', '~> 1.1'
+gem 'db_text_search', '~> 2.0'
 ```
+
+Requires Ruby 3.4+ and ActiveRecord 8.0+. For older versions of Ruby or Rails, use db_text_search v1.x.
 
 ## Usage
 

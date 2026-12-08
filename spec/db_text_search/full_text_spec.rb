@@ -11,15 +11,13 @@ module DbTextSearch
     around { |ex| force_index { ex.call } }
     it '#find(terms) with index' do
       index_name = :index_posts_content_fts
-      FullText.add_index(Post.connection, :posts, :content, name: index_name)
+      FullText.add_index(Post.lease_connection, :posts, :content, name: index_name)
       finder = FullText.new(Post, :content)
       expect(finder.search('love').to_a).to eq [post_midsummer, post_well]
       expect(finder.search(%w[honest plainly]).to_a).to eq [post_richard]
       expect(finder.search(%w[trust]).to_a).to eq [post_well]
       expect(finder.search('Shakespeare').to_a).to be_empty
-      unless Post.connection.adapter_name =~ /sqlite/i
-        expect(finder.search('love')).to use_index(index_name)
-      end
+      expect(finder.search('love')).to use_index(index_name) unless Post.lease_connection.adapter_name =~ /sqlite/i
     end
 
     describe '.add_index' do
@@ -41,12 +39,12 @@ module DbTextSearch
           t.text :content, null: false
         end
       end
-      ActiveRecord::Base.connection.schema_cache.clear!
+      ActiveRecord::Base.lease_connection.schema_cache.clear!
     end
 
     after :all do
       ActiveRecord::Migration.drop_table :posts
-      ActiveRecord::Base.connection.schema_cache.clear!
+      ActiveRecord::Base.lease_connection.schema_cache.clear!
     end
   end
 end

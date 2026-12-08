@@ -8,8 +8,8 @@ module DbTextSearch
     class LowerAdapter < AbstractAdapter
       # (see AbstractAdapter#in)
       def in(values)
-        conn = @scope.connection
-        @scope.where "LOWER(#{quoted_scope_column}) IN (#{values.map { |v| "LOWER(#{conn.quote(v)})" }.join(', ')})"
+        quoted_values = @scope.with_connection { |conn| values.map { |v| "LOWER(#{conn.quote(v)})" } }
+        @scope.where "LOWER(#{quoted_scope_column}) IN (#{quoted_values.join(', ')})"
       end
 
       # (see AbstractAdapter#prefix)

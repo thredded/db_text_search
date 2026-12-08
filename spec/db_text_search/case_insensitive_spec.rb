@@ -46,19 +46,18 @@ module DbTextSearch
 
         describe "adds a usable index on a #{column_desc} column" do
           before :all do
-            if Name.connection.adapter_name =~ /mysql/i && column == :cs_name
+            if Name.lease_connection.adapter_name =~ /mysql/i && column == :cs_name
               skip 'MySQL case-insensitive index creation for case-sensitive columns is not yet implemented'
             end
-            CaseInsensitive.add_index Name.connection, :names, column, name: index_name
+            CaseInsensitive.add_index Name.lease_connection, :names, column, name: index_name
           end
 
           after :all do
-            if Name.connection.adapter_name =~ /mysql/i && column == :cs_name
-              next
-            end
-            if Name.connection.adapter_name =~ /postg/i
+            next if Name.lease_connection.adapter_name =~ /mysql/i && column == :cs_name
+
+            if Name.lease_connection.adapter_name =~ /postg/i
               # Work around https://github.com/rails/rails/issues/24359
-              Name.connection.exec_query "DROP INDEX #{index_name}"
+              Name.lease_connection.exec_query "DROP INDEX #{index_name}"
             else
               ActiveRecord::Migration.remove_index :names, name: index_name
             end
@@ -68,7 +67,7 @@ module DbTextSearch
             force_index { expect(CaseInsensitive.new(Name, column).in('aBc')).to use_index(index_name) }
           end
           it 'uses an index for #prefix' do
-            if Name.connection.adapter_name =~ /postg/i && column == :ci_name
+            if Name.lease_connection.adapter_name =~ /postg/i && column == :ci_name
               skip 'PostgreSQL does not use a LIKE index on citext columns'
             end
             force_index { expect(CaseInsensitive.new(Name, column).prefix('A')).to use_index(index_name) }
@@ -96,17 +95,17 @@ module DbTextSearch
     describe '.add_ci_text_column' do
       column = :ci_text
       before :all do
-        CaseInsensitive.add_ci_text_column Name.connection, :names, column
+        CaseInsensitive.add_ci_text_column Name.lease_connection, :names, column
         Name.reset_column_information
-        ActiveRecord::Base.connection.schema_cache.clear!
+        ActiveRecord::Base.lease_connection.schema_cache.clear!
       end
       after :all do
         ActiveRecord::Migration.remove_column :names, column
         Name.reset_column_information
-        ActiveRecord::Base.connection.schema_cache.clear!
+        ActiveRecord::Base.lease_connection.schema_cache.clear!
       end
       it 'adds a case-insensitive column' do
-        if Name.connection.adapter_name =~ /sqlite/i
+        if Name.lease_connection.adapter_name =~ /sqlite/i
           # check not implemented, so just check that a search uses index
           ActiveRecord::Migration.add_index :names, column, name: :"#{column}_index"
           finder = CaseInsensitive.new(Name, column)
@@ -114,7 +113,7 @@ module DbTextSearch
           expect(finder.in('aBc')).to use_index(:"#{column}_index")
           expect(finder.in('aBc').first).to eq record
         else
-          expect(CaseInsensitive.column_case_sensitive?(Name.connection, :names, column)).to be_falsey
+          expect(CaseInsensitive.column_case_sensitive?(Name.lease_connection, :names, column)).to be_falsey
         end
       end
       it 'fails with ArgumentError on an unknown adapter' do
@@ -127,13 +126,13 @@ module DbTextSearch
 
     describe '.column_case_sensitive?' do
       it 'is truthy for a case-sensitive column' do
-        skip 'not implemented for SQLite' if Name.connection.adapter_name =~ /sqlite/i
-        expect(CaseInsensitive.column_case_sensitive?(Name.connection, :names, :cs_name)).to be_truthy
+        skip 'not implemented for SQLite' if Name.lease_connection.adapter_name =~ /sqlite/i
+        expect(CaseInsensitive.column_case_sensitive?(Name.lease_connection, :names, :cs_name)).to be_truthy
       end
 
       it 'is falsey for a case-insensitive column' do
-        skip 'not implemented for SQLite' if Name.connection.adapter_name =~ /sqlite/i
-        expect(CaseInsensitive.column_case_sensitive?(Name.connection, :names, :ci_name)).to be_falsey
+        skip 'not implemented for SQLite' if Name.lease_connection.adapter_name =~ /sqlite/i
+        expect(CaseInsensitive.column_case_sensitive?(Name.lease_connection, :names, :ci_name)).to be_falsey
       end
 
       it 'fails with ArgumentError on an unknown adapter and sqlite' do
@@ -170,8 +169,8 @@ module DbTextSearch
                   connection.enable_extension 'citext'
                 rescue ActiveRecord::StatementInvalid
                   raise "Please run the command below to enable the 'citext' Postgres extension:\n" \
-                         "#{psql_su_cmd} -d #{ActiveRecord::Base.connection_db_config.database} " \
-                         "-c 'CREATE EXTENSION citext;'"
+                        "#{psql_su_cmd} -d #{ActiveRecord::Base.connection_db_config.database} " \
+                        "-c 'CREATE EXTENSION citext;'"
                 end
                 t.column :ci_name, 'CITEXT'
                 t.string :cs_name
@@ -183,12 +182,12 @@ module DbTextSearch
           )
         end
       end
-      ActiveRecord::Base.connection.schema_cache.clear!
+      ActiveRecord::Base.lease_connection.schema_cache.clear!
     end
 
     after :all do
       ActiveRecord::Migration.drop_table :names
-      ActiveRecord::Base.connection.schema_cache.clear!
+      ActiveRecord::Base.lease_connection.schema_cache.clear!
     end
   end
 end

@@ -10,8 +10,10 @@ module DbTextSearch
     # @param scope [ActiveRecord::Relation, Class<ActiveRecord::Base>]
     # @param column [Symbol] name
     def initialize(scope, column)
-      @adapter = self.class.adapter_class(scope.connection, scope.table_name, column).new(scope, column)
-      @scope   = scope
+      @adapter = scope.with_connection { |connection|
+        self.class.adapter_class(connection, scope.table_name, column)
+      }.new(scope, column)
+      @scope = scope
     end
 
     # @param value_or_values [String, Array<String>]
@@ -19,6 +21,7 @@ module DbTextSearch
     def in(value_or_values)
       values = Array(value_or_values)
       return @scope.none if values.empty?
+
       @adapter.in(values)
     end
 
@@ -26,6 +29,7 @@ module DbTextSearch
     # @return [ActiveRecord::Relation] the scope of records with matching prefix.
     def prefix(query)
       return @scope.none if query.empty?
+
       @adapter.prefix(query)
     end
 
@@ -33,6 +37,7 @@ module DbTextSearch
     # @return [Arel::Collectors::SQLString] a string to be used within an `.order()`
     def column_for_order(asc_or_desc)
       fail 'Pass either :asc or :desc' unless %i[asc desc].include?(asc_or_desc)
+
       @adapter.column_for_order(asc_or_desc)
     end
 
@@ -47,15 +52,9 @@ module DbTextSearch
           mysql:    -> { [:text, options] },
           postgres: -> {
             connection.enable_extension 'citext'
-            [(ActiveRecord::VERSION::STRING >= '4.2.0' ? :citext : 'CITEXT'), options]
+            [:citext, options]
           },
-          sqlite:   -> {
-            if ActiveRecord::VERSION::MAJOR >= 5
-              [:text, options.merge(collation: 'NOCASE')]
-            else
-              ['TEXT COLLATE NOCASE', options]
-            end
-          }
+          sqlite:   -> { [:text, options.merge(collation: 'NOCASE')] }
       )
       connection.add_column table_name, column_name, type, **options
     end
@@ -100,6 +99,7 @@ module DbTextSearch
     def self.column_case_sensitive?(connection, table_name, column_name) # rubocop:disable Metrics/AbcSize
       column = connection.schema_cache.columns(table_name).detect { |c| c.name == column_name.to_s }
       fail "Column #{column_name.to_s.inspect} not found on table #{table_name.inspect}" if column.nil?
+
       DbTextSearch.match_adapter(
           connection,
           mysql:    -> { column.case_sensitive? },

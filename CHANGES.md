@@ -1,5 +1,13 @@
 ## Unreleased
 
+## v2.0.0
+
+* **Breaking** Requires Ruby 3.4+ and ActiveRecord 8.0+. Use v1.x for older versions of Ruby or Rails.
+* We test on Rails 8.0, 8.1 and (informationally) Rails main, with Ruby 3.4 and 4.0.
+* No longer uses the soft-deprecated `ActiveRecord::Base.connection`.
+* CI moved from Travis to GitHub Actions; development dependencies (rubocop, database gems, rake, rspec,
+  simplecov) updated to recent versions.
+
 ## v1.1.0
 
 * Allow Ruby 4.0.x and add Rails 8.1 test coverage.
