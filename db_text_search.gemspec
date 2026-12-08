@@ -16,8 +16,11 @@ Gem::Specification.new do |s|
                   'basic full-text search for a list of terms, and FTS index creation.'
   s.homepage    = 'https://github.com/thredded/db_text_search'
   s.license     = 'MIT'
+  s.metadata    = {'rubygems_mfa_required' => 'true'}
 
-  s.files = `git ls-files -z`.split("\x0").reject { |f| f.match(%r{^(spec|bin|script)/|^\.|Rakefile|Gemfile|\.gemfile$}) }
+  s.files = `git ls-files -z`.split("\x0").reject { |f|
+    f.match(%r{^(spec|bin|script)/|^\.|Rakefile|Gemfile|\.gemfile$})
+  }
 
   s.require_paths         = ['lib']
   s.required_ruby_version = '>= 3.4'
