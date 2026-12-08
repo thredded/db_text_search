@@ -44,11 +44,13 @@ def force_index
       mysql:    -> { ['SET max_seeks_for_key=1', 'SET max_seeks_for_key=18446744073709551615'] },
       sqlite:   -> {}
   )
+  # PG::Result needs clearing; the result type for other adapters varies by Rails version and may not respond to it.
+  execute = ->(sql) { ActiveRecord::Base.lease_connection.execute(sql).then { |r| r.clear if r.respond_to?(:clear) } }
   begin
-    ActiveRecord::Base.lease_connection.execute(enable_force_index).tap { |r| r&.clear } if enable_force_index
+    execute.call(enable_force_index) if enable_force_index
     yield
   ensure
-    ActiveRecord::Base.lease_connection.execute(disable_force_index).tap { |r| r&.clear } if disable_force_index
+    execute.call(disable_force_index) if disable_force_index
   end
 end
 
